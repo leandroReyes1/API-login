@@ -11,4 +11,10 @@ export const config = {
   allowedOrigins: process.env.ALLOWED_ORIGINS
     ? process.env.ALLOWED_ORIGINS.split(',')
     : ['http://localhost:3000'],
+  smtp: {
+    host: process.env.SMTP_HOST,
+    port: process.env.SMTP_PORT || 587,
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
 };

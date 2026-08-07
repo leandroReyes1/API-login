@@ -5,6 +5,8 @@ import {
   logout,
   getProfile,
   verifySession,
+  forgotPassword,
+  resetPassword,
 } from '../controllers/auth.controller.js';
 import { requireAuth } from '../middlewares/auth.middleware.js';
 
@@ -15,6 +17,8 @@ const router = Router();
 // ============================================
 router.post('/register', register);   // Registro de nuevos usuarios
 router.post('/login', login);         // Inicio de sesión
+router.post('/forgot-password', forgotPassword); // Solicitar restablecer contraseña
+router.post('/reset-password', resetPassword);   // Restablecer la contraseña con token
 
 // ============================================
 // RUTAS PROTEGIDAS (requieren cookie con JWT válido)

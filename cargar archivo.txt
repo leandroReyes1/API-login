@@ -1,0 +1,10 @@
+cargar cambios 
+
+cd /var/www/apilogin
+git pull
+npm install
+pm2 restart apilogin
+
+
+//////////////////
+http://2.25.97.230/api/health

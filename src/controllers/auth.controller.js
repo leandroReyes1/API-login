@@ -1,7 +1,9 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
 import prisma from '../lib/prisma.js';
 import { config } from '../config/env.js';
+import { sendResetPasswordEmail } from '../lib/email.js';
 
 // ============================================
 // REGISTRO DE USUARIO
@@ -143,4 +145,90 @@ export const verifySession = (req, res) => {
     authenticated: true,
     user: { id: req.user.id, email: req.user.email },
   });
+};
+
+// ============================================
+// SOLICITAR RECUPERACIÓN DE CONTRASEÑA
+// POST /api/auth/forgot-password
+// ============================================
+export const forgotPassword = async (req, res) => {
+  const { email } = req.body;
+
+  if (!email) {
+    return res.status(400).json({ error: 'El email es requerido' });
+  }
+
+  try {
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user) {
+      // Por seguridad, no decimos si el correo existe o no, damos el mismo mensaje
+      return res.json({ message: 'Si el correo existe, se ha enviado un enlace de recuperación' });
+    }
+
+    // Generar token
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const resetTokenExpiry = new Date(Date.now() + 15 * 60 * 1000); // 15 minutos
+
+    // Guardar en la base de datos
+    await prisma.user.update({
+      where: { email },
+      data: { resetToken, resetTokenExpiry },
+    });
+
+    // Enviar correo
+    await sendResetPasswordEmail(user.email, resetToken);
+
+    return res.json({ message: 'Si el correo existe, se ha enviado un enlace de recuperación' });
+  } catch (error) {
+    console.error('Error en forgot-password:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
+// ============================================
+// RESTABLECER CONTRASEÑA
+// POST /api/auth/reset-password
+// ============================================
+export const resetPassword = async (req, res) => {
+  const { token, newPassword } = req.body;
+
+  if (!token || !newPassword) {
+    return res.status(400).json({ error: 'Token y nueva contraseña son requeridos' });
+  }
+
+  if (newPassword.length < 6) {
+    return res.status(400).json({ error: 'La contraseña debe tener al menos 6 caracteres' });
+  }
+
+  try {
+    // Buscar usuario con el token válido y que no haya expirado
+    const user = await prisma.user.findFirst({
+      where: {
+        resetToken: token,
+        resetTokenExpiry: { gt: new Date() }, // Mayor a la fecha actual
+      },
+    });
+
+    if (!user) {
+      return res.status(400).json({ error: 'Token inválido o expirado' });
+    }
+
+    // Encriptar nueva contraseña
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // Actualizar usuario y limpiar token
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        password: hashedPassword,
+        resetToken: null,
+        resetTokenExpiry: null,
+      },
+    });
+
+    return res.json({ message: 'Contraseña restablecida con éxito' });
+  } catch (error) {
+    console.error('Error en reset-password:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
 };
