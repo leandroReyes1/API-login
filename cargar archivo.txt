@@ -8,3 +8,8 @@ pm2 restart apilogin
 
 //////////////////
 http://2.25.97.230/api/health
+
+
+inserta credenciales 
+
+node create_user.js doctora@aurum.com miclave123

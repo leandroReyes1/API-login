@@ -7,8 +7,12 @@ import { config } from '../config/env.js';
 // Úsalo en cualquier ruta que necesite protección.
 // ============================================
 export const requireAuth = (req, res, next) => {
-  // Extraer el token de las cookies (el navegador lo envía automáticamente)
-  const token = req.cookies.token;
+  // Extraer el token de las cookies o del header de Authorization
+  let token = req.cookies.token;
+  
+  if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+    token = req.headers.authorization.split(' ')[1];
+  }
 
   if (!token) {
     return res.status(401).json({ error: 'No autorizado. Inicia sesión primero.' });

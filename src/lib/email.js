@@ -15,7 +15,7 @@ export const sendResetPasswordEmail = async (to, resetToken) => {
 
   // El enlace apuntará al frontend de producción. Si el entorno es development, usará localhost.
   const frontendUrl = config.allowedOrigins[0]; // Tomamos el primer origen permitido como URL principal
-  const resetLink = `${frontendUrl}/reset-password?token=${resetToken}`;
+  const resetLink = `${frontendUrl}/reset-password.html?token=${resetToken}`;
 
   const mailOptions = {
     from: `"API Login Support" <${config.smtp.user}>`,

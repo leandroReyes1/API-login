@@ -70,8 +70,8 @@ app.use((err, req, res, next) => {
 // INICIAR SERVIDOR
 // ============================================
 app.listen(config.port, () => {
-  console.log(`🚀 API de Autenticación corriendo en http://localhost:${config.port}`);
-  console.log(`📋 Endpoints disponibles:`);
+  console.log(`API de Autenticación corriendo en http://localhost:${config.port}`);
+  console.log(`Endpoints disponibles:`);
   console.log(`   POST /api/auth/register  - Registrar usuario`);
   console.log(`   POST /api/auth/login     - Iniciar sesión`);
   console.log(`   POST /api/auth/logout    - Cerrar sesión`);
