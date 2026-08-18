@@ -9,6 +9,7 @@ import {
   resetPassword,
 } from '../controllers/auth.controller.js';
 import { requireAuth } from '../middlewares/auth.middleware.js';
+import { loginRateLimiter } from '../middlewares/rateLimit.middleware.js';
 
 const router = Router();
 
@@ -16,7 +17,7 @@ const router = Router();
 // RUTAS PÚBLICAS (no requieren autenticación)
 // ============================================
 router.post('/register', register);   // Registro de nuevos usuarios
-router.post('/login', login);         // Inicio de sesión
+router.post('/login', loginRateLimiter, login);         // Inicio de sesión
 router.post('/forgot-password', forgotPassword); // Solicitar restablecer contraseña
 router.post('/reset-password', resetPassword);   // Restablecer la contraseña con token
 

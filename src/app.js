@@ -1,10 +1,34 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 import { config } from './config/env.js';
 import authRoutes from './routes/auth.routes.js';
 
 const app = express();
+
+// ============================================
+// MIDDLEWARES DE SEGURIDAD
+// ============================================
+
+// Proteger cabeceras HTTP
+app.use(helmet());
+
+// Límite global: 100 peticiones cada 15 minutos por IP
+const globalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutos
+  max: 100,
+  message: { error: 'Demasiadas peticiones desde esta IP, intenta de nuevo en 15 minutos.' }
+});
+app.use(globalLimiter);
+
+// Límite estricto para inicio de sesión: 5 intentos cada 15 minutos
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: { error: 'Demasiados intentos de inicio de sesión, intenta de nuevo en 15 minutos.' }
+});
 
 // ============================================
 // MIDDLEWARES GLOBALES
@@ -56,6 +80,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // Rutas de autenticación
+app.use('/api/auth/login', loginLimiter); // Aplicar límite estricto solo al login
 app.use('/api/auth', authRoutes);
 
 // ============================================
@@ -79,3 +104,5 @@ app.listen(config.port, () => {
   console.log(`   GET  /api/auth/verify    - Verificar sesión`);
   console.log(`   GET  /api/health         - Estado del servidor`);
 });
+
+// Restart nodemon
