@@ -18,7 +18,7 @@ export const sendResetPasswordEmail = async (to, resetToken) => {
   const resetLink = `${frontendUrl}/reset-password.html?token=${resetToken}`;
 
   const mailOptions = {
-    from: `"API Login Support" <${config.smtp.user}>`,
+    from: `"Soporte AURUM" <${config.smtp.user}>`,
     to,
     subject: 'Recuperación de contraseña',
     html: `
