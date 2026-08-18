@@ -1,16 +1,14 @@
 import { PrismaClient } from '@prisma/client';
-import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 
-// Prisma 7 requiere un driver adapter para conectarse a MySQL/MariaDB
-const adapter = new PrismaMariaDb({
-  host: process.env.DB_HOST || 'db',
-  port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 3306,
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || 'lean',
-  database: process.env.DB_NAME || 'clinicaaurum',
-  connectionLimit: 5,
+
+// Instanciamos el cliente de Prisma estándar y sobreescribimos la URL
+// para asegurar que se conecta al contenedor de Docker sin importar lo que diga el .env local
+const prisma = new PrismaClient({
+  datasources: {
+    db: {
+      url: 'mysql://root:lean@db:3306/clinicaaurum'
+    }
+  }
 });
-
-const prisma = new PrismaClient({ adapter });
 
 export default prisma;
