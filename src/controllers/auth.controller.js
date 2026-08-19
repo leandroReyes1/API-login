@@ -84,8 +84,9 @@ export const login = async (req, res) => {
     res.cookie('token', token, {
       httpOnly: true,
       secure: config.nodeEnv === 'production',
-      sameSite: 'lax',
-      maxAge: 24 * 60 * 60 * 1000, // 1 día en milisegundos
+      sameSite: 'lax'
+      // Al NO poner 'maxAge' ni 'expires', se convierte en una "Session Cookie".
+      // Se borrará automáticamente cuando la doctora cierre por completo el navegador.
     });
 
     return res.json({
