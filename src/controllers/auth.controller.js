@@ -90,8 +90,8 @@ export const login = async (req, res) => {
 
     return res.json({
       message: 'Inicio de sesión exitoso',
-      user: { id: user.id, email: user.email },
-      token: token // Devolvemos el token en el JSON para usarlo con localStorage
+      user: { id: user.id, email: user.email }
+      // El token ya se envió seguro en la Cookie HTTP-Only. NO lo enviamos en el JSON.
     });
   } catch (error) {
     console.error('Error en login:', error);

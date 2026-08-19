@@ -12,6 +12,9 @@ const app = express();
 // MIDDLEWARES DE SEGURIDAD
 // ============================================
 
+// Confiar en el proxy de Nginx para que express-rate-limit funcione correctamente
+app.set('trust proxy', 1);
+
 // Proteger cabeceras HTTP
 app.use(helmet());
 
