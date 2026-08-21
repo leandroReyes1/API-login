@@ -156,16 +156,22 @@ export const verifySession = (req, res) => {
 export const forgotPassword = async (req, res) => {
   const { email } = req.body;
 
+  console.log(`[DEBUG] Petición de forgot-password recibida para el email: ${email}`);
+
   if (!email) {
+    console.log('[DEBUG] Error: No se proporcionó email');
     return res.status(400).json({ error: 'El email es requerido' });
   }
 
   try {
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
+      console.log(`[DEBUG] El correo ${email} NO EXISTE en la base de datos. Se omite el envío pero se retorna éxito por seguridad.`);
       // Por seguridad, no decimos si el correo existe o no, damos el mismo mensaje
       return res.json({ message: 'Si el correo existe, se ha enviado un enlace de recuperación' });
     }
+    
+    console.log(`[DEBUG] El correo ${email} EXISTE. Generando token y enviando correo...`);
 
     // Generar token
     const resetToken = crypto.randomBytes(32).toString('hex');
