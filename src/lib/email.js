@@ -1,5 +1,10 @@
 import nodemailer from 'nodemailer';
 import { config } from '../config/env.js';
+import dns from 'dns';
+
+// Forzar la resolución de DNS a IPv4 primero, porque Docker a menudo bloquea IPv6
+// y causa que Nodemailer se quede "colgado" intentando conectar a los servidores de Gmail
+dns.setDefaultResultOrder('ipv4first');
 
 export const sendResetPasswordEmail = async (to, resetToken) => {
   // Configuración del transporte usando variables de entorno
